@@ -103,11 +103,12 @@ section::before{content:'';position:absolute;inset:14px;border:1px solid rgba(20
 /* Regalos */
 .gift{margin:12px 0;filter:drop-shadow(0 0 8px rgba(240,217,140,.8));animation:bob 4s ease-in-out infinite}
 /* Paleta */
-.pal{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;margin-top:26px;position:relative;z-index:4}
+.pal{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:16px;margin-top:26px;position:relative;z-index:4}
+.pal>div{width:80px;display:flex;flex-direction:column;align-items:center}
 .cc{width:60px;height:60px;border-radius:50%;border:2px solid var(--gold-l);box-shadow:0 0 16px rgba(240,217,140,.5);animation:bob 4s ease-in-out infinite}
 .pal div:nth-child(2) .cc{animation-delay:.6s}.pal div:nth-child(3) .cc{animation-delay:1.2s}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.cn{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-top:10px;color:#ddd}
+.cn{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-top:10px;color:#ddd;text-align:center;line-height:1.5}
 .note{max-width:420px;margin:30px auto 0;padding:20px 22px;border:1px dashed var(--gold);position:relative;z-index:4}
 .note .serif{padding:0;font-size:20px}
 /* Formularios */
@@ -209,7 +210,7 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
     <div class="an up d2 data shimmer" style="font-family:'Cinzel',serif;font-size:34px;letter-spacing:6px;margin:12px 0">FORMAL</div>
     <p class="an up d3 serif" style="font-size:21px">Te invitamos a acompañarme con un atuendo formal. Esta es la paleta que acompaña mi celebración.</p>
     <div class="an zm d4 pal">
-      <div><div class="cc" style="background:#8DB600"></div><div class="cn">Verde manzana</div></div>
+      <div><div class="cc" style="background:#8DB600"></div><div class="cn">Verde<br>manzana</div></div>
       <div><div class="cc" style="background:#C9A24D"></div><div class="cn">Dorado</div></div>
       <div><div class="cc" style="background:#E6D5B8"></div><div class="cn">Beige</div></div>
     </div>
