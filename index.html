@@ -115,11 +115,15 @@ section::before{content:'';position:absolute;inset:14px;border:1px solid rgba(20
 .fg{width:100%;max-width:400px;margin:0 auto 18px;position:relative;z-index:4}
 .inp{width:100%;padding:15px 0;background:transparent;border:none;border-bottom:1px solid rgba(201,162,77,.7);color:var(--text);font-family:'Montserrat',sans-serif;font-size:14px;outline:none;text-align:center}
 .inp:focus{border-bottom-color:var(--olive)}
-.inp:disabled{color:var(--olive);font-weight:500}
+.inp:disabled{color:var(--olive);font-weight:500;opacity:1;-webkit-text-fill-color:var(--olive)}
 textarea.inp{resize:vertical;min-height:80px}
 select.inp{appearance:none;text-align-last:center;cursor:pointer}
 .ticket{width:100%;max-width:400px;margin:20px auto;background:var(--olive-d);padding:50px 25px;position:relative;border:1px solid var(--gold);box-shadow:0 20px 40px rgba(0,0,0,.2),0 0 28px rgba(201,162,77,.3);z-index:4}
 .ticket::before{content:'';position:absolute;inset:12px;border:1px solid rgba(201,162,77,.35)}
+.t-det{display:flex;justify-content:center;gap:34px;margin-top:22px;position:relative;z-index:2}
+.t-det div{display:flex;flex-direction:column;align-items:center}
+.t-det b{font-family:'Cinzel',serif;font-size:30px;color:var(--gold-l);font-weight:600;line-height:1.1}
+.t-det span{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#d8d3b8;margin-top:6px}
 @media(max-width:400px){.data{font-size:27px}.envelope{width:300px;height:195px}.envelope::before,.envelope::after{border-left-width:150px;border-right-width:150px;border-top-width:97px;border-bottom-width:97px}.front-flap{border-left-width:150px;border-right-width:150px;border-top-width:105px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.an{opacity:1;transform:none}}
 </style>
@@ -250,13 +254,17 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
   <section>
     <div class="an up d1 photo" style="margin-top:0"><img src="assets/9.jpg" alt="Regina" onerror="this.parentNode.style.display='none'"></div>
 
-    <div id="pases" style="display:none;width:100%;display:none;flex-direction:column;align-items:center">
+    <div id="pases" style="display:none;width:100%;flex-direction:column;align-items:center">
       <div class="an up d1 title" style="margin-top:20px">Acceso al Evento</div>
       <div class="an zm d2 ticket">
         <div class="tag">Boleto VIP</div>
         <div id="t-name" style="font-family:'Cormorant Garamond',serif;font-size:28px;color:#fff;font-style:italic;margin:15px 0;position:relative;z-index:2">Invitado Especial</div>
         <div class="serif" style="font-size:18px;color:#ccc;padding:0">Pases Asignados</div>
         <div id="t-count" class="shimmer" style="font-family:'Cinzel',serif;font-size:65px;font-weight:600;line-height:1.1;position:relative;z-index:2">0</div>
+        <div class="t-det">
+          <div><b id="t-ad">0</b><span>Adultos</span></div>
+          <div id="t-kbox"><b id="t-ni">0</b><span>Niños</span></div>
+        </div>
         <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#aaa;margin-top:26px;position:relative;z-index:2">Muestra esta pantalla al llegar</div>
       </div>
     </div>
@@ -266,7 +274,8 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
     <p class="an up d3 serif" style="margin:14px auto 28px;font-size:20px">Agradecemos tu confirmación lo antes posible. En caso de no recibirla, daremos por entendido que por situaciones personales no podrás asistir y tu boleto será otorgado a otra persona.</p>
     <div class="an up d4 fg"><input type="text" id="rsvp-name" class="inp" placeholder="Tu nombre y apellido"></div>
     <div class="an up d4 fg"><select id="rsvp-status" class="inp"><option value="" disabled selected>¿Nos acompañarás?</option><option value="yes">Con gusto asistiré</option><option value="no">No me será posible asistir</option></select></div>
-    <div class="an up d4 fg"><select id="rsvp-guests" class="inp" style="display:none"></select></div>
+    <div class="an up d4 fg" id="fg-ad" style="display:none"><select id="rsvp-adults" class="inp"></select></div>
+    <div class="an up d4 fg" id="fg-ni" style="display:none"><select id="rsvp-kids" class="inp"></select></div>
     <button onclick="sendRSVP()" class="an up d4 btn">Confirmar por WhatsApp</button>
 
     <div class="an up d1 title" style="margin-top:60px">Mensajes</div>
@@ -341,38 +350,105 @@ function tick(){
 }
 tick(); setInterval(tick,1000);
 
-/* ===== PASES ===== */
-// Agrega invitados: "1": { nombre: "Familia Pérez", pases: 4 }
-const dbInvitados = {};
+/* ===== PASES NOMINALES (?id=n) =====
+   Lista generada desde el Excel: ID | nombre | pases adultos | pases niños
+   Link de cada invitado: https://invytia.github.io/XVREGINA/?id=n */
+const dbInvitados = {
+  1: { nombre: "Tío Rodolfo", adultos: 2, ninos: 0 },
+  2: { nombre: "Rodolfo", adultos: 4, ninos: 2 },
+  3: { nombre: "Segundo", adultos: 4, ninos: 1 },
+  4: { nombre: "Lupita", adultos: 2, ninos: 1 },
+  5: { nombre: "Héctor", adultos: 2, ninos: 0 },
+  6: { nombre: "Evelin", adultos: 2, ninos: 0 },
+  7: { nombre: "Tío Luciano", adultos: 2, ninos: 0 },
+  8: { nombre: "Erik", adultos: 2, ninos: 0 },
+  9: { nombre: "Alejandra", adultos: 1, ninos: 1 },
+  10: { nombre: "Tía Cuca y familia", adultos: 4, ninos: 0 },
+  11: { nombre: "Tío Pancho", adultos: 2, ninos: 0 },
+  12: { nombre: "Juan Manuel", adultos: 2, ninos: 0 },
+  13: { nombre: "Papá", adultos: 3, ninos: 0 },
+  14: { nombre: "Pedro", adultos: 1, ninos: 0 },
+  15: { nombre: "Manuel", adultos: 2, ninos: 0 },
+  16: { nombre: "Rigoberto", adultos: 4, ninos: 0 },
+  17: { nombre: "Paola", adultos: 2, ninos: 0 },
+  18: { nombre: "Familia Lozano Espinosa", adultos: 2, ninos: 0 },
+  19: { nombre: "Carmen", adultos: 4, ninos: 0 },
+  20: { nombre: "Deyanira", adultos: 2, ninos: 0 },
+  21: { nombre: "Fátima", adultos: 2, ninos: 0 },
+  22: { nombre: "Familia Espinosa Vázquez", adultos: 5, ninos: 2 },
+  23: { nombre: "Familia Vázquez Espinosa", adultos: 2, ninos: 0 },
+  24: { nombre: "Familia Cruz Espinosa", adultos: 3, ninos: 0 },
+  25: { nombre: "Familia Cruz Beltrán", adultos: 2, ninos: 1 },
+  26: { nombre: "Familia Espinosa Tames", adultos: 4, ninos: 2 },
+  27: { nombre: "Tía Blanca", adultos: 3, ninos: 0 },
+  28: { nombre: "Tío José Antonio", adultos: 2, ninos: 0 },
+  29: { nombre: "Tico chano", adultos: 2, ninos: 0 },
+  30: { nombre: "Familia Carballo", adultos: 2, ninos: 0 },
+  31: { nombre: "Señor Enrique", adultos: 2, ninos: 0 },
+  32: { nombre: "Familia Gutiérrez López", adultos: 4, ninos: 0 },
+  33: { nombre: "Mamá", adultos: 1, ninos: 1 },
+  34: { nombre: "Abuelita", adultos: 3, ninos: 0 },
+  35: { nombre: "Tío Iván", adultos: 4, ninos: 3 },
+  36: { nombre: "Vika", adultos: 1, ninos: 0 },
+  37: { nombre: "Familia Miguel Pantaleón", adultos: 6, ninos: 2 },
+  38: { nombre: "Tío Yayo", adultos: 3, ninos: 1 },
+  39: { nombre: "Familia Reyes Romero", adultos: 5, ninos: 1 },
+  40: { nombre: "Familia Minutti Castro", adultos: 3, ninos: 0 },
+  41: { nombre: "Tía Eva", adultos: 2, ninos: 2 },
+  42: { nombre: "Tía Lilia", adultos: 2, ninos: 1 },
+  43: { nombre: "Néstor", adultos: 2, ninos: 1 },
+};
+
 const q=new URLSearchParams(location.search);
-const pid=q.get('id'), pp=q.get('p')||q.get('pases');
-let pases=10, nombre="Invitado Especial";
-if(pid&&dbInvitados[pid]){
-  pases=dbInvitados[pid].pases; nombre=dbInvitados[pid].nombre;
-  const n=document.getElementById('rsvp-name'); n.value=nombre; n.disabled=true;
-}else if(pp&&!isNaN(pp)) pases=parseInt(pp);
-if(pases>0&&((pid&&dbInvitados[pid])||pp)){
-  const s=document.getElementById('pases'); s.style.display='flex';
-  document.getElementById('t-count').textContent=pases;
-  if(pid&&dbInvitados[pid]) document.getElementById('t-name').textContent=nombre;
+const pid=q.get('id');
+const inv=(pid&&Object.prototype.hasOwnProperty.call(dbInvitados,pid))?dbInvitados[pid]:null;
+let maxAd=0, maxNi=0;
+
+if(inv){
+  maxAd=inv.adultos; maxNi=inv.ninos;
+  const n=document.getElementById('rsvp-name'); n.value=inv.nombre; n.disabled=true;
+  document.getElementById('pases').style.display='flex';
+  document.getElementById('t-name').textContent=inv.nombre;
+  document.getElementById('t-count').textContent=inv.adultos+inv.ninos;
+  document.getElementById('t-ad').textContent=inv.adultos;
+  document.getElementById('t-ni').textContent=inv.ninos;
+  if(inv.ninos===0) document.getElementById('t-kbox').style.display='none';
 }
-const st=document.getElementById('rsvp-status'), gs=document.getElementById('rsvp-guests');
+
+const st=document.getElementById('rsvp-status'), sa=document.getElementById('rsvp-adults'), sk=document.getElementById('rsvp-kids');
+const fa=document.getElementById('fg-ad'), fk=document.getElementById('fg-ni');
 st.addEventListener('change',e=>{
   if(e.target.value==='yes'){
-    gs.style.display='block';
-    gs.innerHTML='<option value="" disabled selected>¿Cuántas personas asisten?</option>';
-    for(let i=1;i<=pases;i++) gs.innerHTML+=`<option value="${i}">${i} persona${i>1?'s':''}</option>`;
-  }else{gs.style.display='none';gs.value=''}
+    // Adultos
+    let h='<option value="" disabled selected>¿Cuántos adultos asisten?</option>';
+    const top=inv?maxAd:10;
+    for(let i=(inv&&maxAd===0)?0:1;i<=top;i++) h+=`<option value="${i}">${i} adulto${i!==1?'s':''}</option>`;
+    sa.innerHTML=h; fa.style.display='block';
+    // Niños (solo si el invitado tiene pases de niños)
+    if(inv&&maxNi>0){
+      let k='<option value="" disabled selected>¿Cuántos niños asisten?</option>';
+      for(let i=0;i<=maxNi;i++) k+=`<option value="${i}">${i} niño${i!==1?'s':''}</option>`;
+      sk.innerHTML=k; fk.style.display='block';
+    }else{fk.style.display='none';sk.innerHTML=''}
+  }else{fa.style.display='none';fk.style.display='none';sa.innerHTML='';sk.innerHTML=''}
 });
 
 /* ===== WHATSAPP ===== */
 function sendRSVP(){
-  const name=document.getElementById('rsvp-name').value.trim(), s=st.value, g=gs.value;
+  const name=document.getElementById('rsvp-name').value.trim(), s=st.value;
   if(!name||!s){alert("Por favor, escribe tu nombre y selecciona una opción de asistencia.");return}
-  if(s==='yes'&&!g){alert("Por favor, indica cuántas personas asistirán.");return}
-  const m=s==='yes'
-    ?`¡Hola! Soy ${name}. Sí, confirmo con gusto mi asistencia a los XV años de Regina. Seremos ${g} persona(s) en total.`
-    :`¡Hola! Soy ${name}. Lamentablemente no me será posible asistir a los XV años de Regina. Agradezco mucho la invitación.`;
+  let m;
+  if(s==='yes'){
+    const a=sa.value, k=sk.value;
+    if(a===''){alert("Por favor, indica cuántos adultos asistirán.");return}
+    if(inv&&maxNi>0&&k===''){alert("Por favor, indica cuántos niños asistirán.");return}
+    const na=parseInt(a), nk=parseInt(k||0);
+    let det=`${na} adulto${na!==1?'s':''}`;
+    if(inv&&maxNi>0) det+=` y ${nk} niño${nk!==1?'s':''}`;
+    m=`¡Hola! Soy ${name}. Sí, confirmo con gusto mi asistencia a los XV años de Regina. Seremos ${na+nk} persona(s) en total: ${det}.`+(inv?` (Invitación #${pid})`:'');
+  }else{
+    m=`¡Hola! Soy ${name}. Lamentablemente no me será posible asistir a los XV años de Regina. Agradezco mucho la invitación.`+(inv?` (Invitación #${pid})`:'');
+  }
   window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(m)}`,'_blank');
 }
 function sendWish(){
